@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **New `dev-dependency-in-production` rule (promote-side dependency drift).**
+  Fallow already flagged production dependencies that belong in
+  `devDependencies` (`test-only-dependency`, `type-only-dependency`); the new
+  rule is the mirror that catches the opposite drift. A package in
+  `devDependencies` that is imported by production (non-test, non-config) source
+  code via a runtime/value import is flagged so it can be promoted to
+  `dependencies` — a production-only install (`pnpm install --prod`) omits
+  devDependencies, so such an import breaks at runtime. Type-only production
+  imports are not flagged (types are erased at build time), and a package also
+  listed in `dependencies`, `peerDependencies`, or `optionalDependencies` is
+  left alone because another manifest section provides it at runtime. Defaults
+  to `warn`; configure via the `dev-dependencies-in-production` rule key or
+  suppress a package with `ignoreDependencies`. Surfaces in human, JSON, SARIF,
+  Code Climate, compact, and markdown output, in `fallow explain`, and as an LSP
+  diagnostic.
+
 - **Richer PR and MR reporting for GitHub Actions and GitLab CI.** The bundled
   CI integrations now render sticky summary comments from typed Rust output,
   with a gate table, an attention banner, top fixes, and sidecar artifacts for

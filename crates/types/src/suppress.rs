@@ -169,6 +169,12 @@ pub enum IssueKind {
     /// analyzed project. Cross-file dead-output direction: the component fires an
     /// event nothing handles.
     UnusedSvelteEvent,
+    /// A `devDependencies` package imported by production (non-test, non-config)
+    /// source code via a runtime/value import. It should be promoted to
+    /// `dependencies` because a production-only install (`pnpm install --prod`)
+    /// would omit it and break at runtime. The promote-side mirror of
+    /// `test-only-dependency` / `type-only-dependency`.
+    DevDependencyInProduction,
 }
 
 impl IssueKind {
@@ -221,6 +227,7 @@ impl IssueKind {
         Self::ThinWrapper,
         Self::DuplicatePropShape,
         Self::UnusedSvelteEvent,
+        Self::DevDependencyInProduction,
     ];
 
     /// Parse an issue kind from the string tokens used in CLI output and suppression comments.
@@ -280,6 +287,7 @@ impl IssueKind {
             Self::UnusedComponentInput => 45,
             Self::UnusedComponentOutput => 46,
             Self::UnusedSvelteEvent => 47,
+            Self::DevDependencyInProduction => 48,
         }
     }
 
@@ -334,6 +342,7 @@ impl IssueKind {
             45 => Some(Self::UnusedComponentInput),
             46 => Some(Self::UnusedComponentOutput),
             47 => Some(Self::UnusedSvelteEvent),
+            48 => Some(Self::DevDependencyInProduction),
             _ => None,
         }
     }
@@ -809,6 +818,10 @@ mod tests {
         assert_eq!(
             IssueKind::from_discriminant(47),
             Some(IssueKind::UnusedSvelteEvent)
+        );
+        assert_eq!(
+            IssueKind::from_discriminant(48),
+            Some(IssueKind::DevDependencyInProduction)
         );
         let max_discriminant = IssueKind::ALL
             .iter()
